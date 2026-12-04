@@ -32,6 +32,9 @@ label { display: block; margin: 10px 0; font-weight: 600; color: var(--marron-os
 input, select, textarea { display: block; width: 100%; margin-top: 4px; font: inherit; padding: 12px;
   border: 1px solid #d6c4ad; border-radius: 10px; background: #fff; color: var(--texto); }
 textarea { resize: vertical; }
+input, select, textarea, .sugerencias div { font-weight: 600; }
+.campo { scroll-margin-top: 92px; }
+#vVenta { padding-bottom: 60vh; }
 
 button, .boton { display: block; width: 100%; font: inherit; font-weight: 700; padding: 14px; margin: 8px 0;
   border-radius: 12px; border: 0; text-align: center; cursor: pointer; }
@@ -56,7 +59,7 @@ button, .boton { display: block; width: 100%; font: inherit; font-weight: 700; p
 .sugerencias { position: absolute; left: 0; right: 0; top: 100%; z-index: 10; margin-top: 2px; background: #fff;
   border: 1px solid #d6c4ad; border-radius: 10px; max-height: 45vh; overflow-y: auto;
   box-shadow: 0 6px 16px rgba(0,0,0,.18); }
-.sugerencias div { padding: 13px 14px; border-bottom: 1px solid #f0e6d8; color: var(--texto); font-weight: 400; }
+.sugerencias div { padding: 13px 14px; border-bottom: 1px solid #f0e6d8; color: var(--texto); }
 .sugerencias div:last-child { border-bottom: 0; }
 .sugerencias div:active { background: #efe2cf; }
 @keyframes latido { 50% { opacity: .65; } }
@@ -64,7 +67,7 @@ button, .boton { display: block; width: 100%; font: inherit; font-weight: 700; p
 .linea { display: grid; grid-template-columns: 1fr auto; gap: 6px; background: #fff; border-radius: 12px;
   padding: 10px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 .linea .campo { grid-column: 1 / -1; }
-.linea input.producto { margin: 0; padding-right: 12px; }
+.linea input.producto { margin: 0; }
 .linea .cantidad { display: flex; align-items: center; gap: 6px; }
 .linea .cantidad input { width: 90px; text-align: center; margin: 0; font-size: 20px; padding: 8px; }
 .linea .cantidad button, .linea .quitar { width: 48px; height: 48px; margin: 0; padding: 0; font-size: 24px;

@@ -5,7 +5,7 @@
 //  · Si el jefe anula un móvil en Access, sus ventas ya no entran y, al cargar
 //    listas nuevas, la app se bloquea.
 // =====================================================================
-const VERSION_APP = '1.1';
+const VERSION_APP = '1.2';
 const FORMATO_LISTAS = 'ventas-panaderia-listas';
 const FORMATO_VENTAS = 'ventas-panaderia-ventas';
 const CORREO_POR_DEFECTO = '';   // el correo de la panadería llega en el archivo de listas
@@ -167,8 +167,18 @@ function autocompletar(input, dameLista) {
     caja.classList.remove('oculto');
     caja.scrollTop = 0;
   };
-  input.addEventListener('focus', pintar);
-  input.addEventListener('input', pintar);
+  const ajustar = () => {
+    if (caja.classList.contains('oculto')) return;
+    const alto = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    caja.style.maxHeight = Math.max(140, alto - input.getBoundingClientRect().bottom - 10) + 'px';
+  };
+  const subir = () => setTimeout(() => {      // cuando sale el teclado, el campo sube arriba de la pantalla
+    input.closest('.campo').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    setTimeout(ajustar, 350);
+  }, 300);
+  input.addEventListener('focus', () => { pintar(); ajustar(); subir(); });
+  input.addEventListener('input', () => { pintar(); ajustar(); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', ajustar);
   input.addEventListener('blur', () => setTimeout(() => caja.classList.add('oculto'), 150));
   caja.addEventListener('pointerdown', e => e.preventDefault());   // que no se cierre el teclado antes de elegir
   caja.addEventListener('click', e => {
@@ -184,7 +194,9 @@ function buscar(lista, texto) { const t = norm(texto); return lista.find(x => no
 function filaLinea(l = {}) {
   const div = document.createElement('div');
   div.className = 'linea';
-  div.innerHTML = `<div class="campo"><input class="producto" placeholder="Producto" autocomplete="off" value="${esc(l.producto || '')}">
+  const idp = 'prod-' + uid();
+  div.innerHTML = `<div class="campo"><input class="producto" id="${idp}" placeholder="Producto" autocomplete="off" value="${esc(l.producto || '')}">
+    <button type="button" class="mic" data-destino="${idp}" aria-label="Dictar producto"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21.5"/></svg></button>
     <div class="sugerencias oculto"></div></div>
     <div class="cantidad"><button type="button" class="menos" aria-label="Menos">−</button>
     <input class="cant" type="text" inputmode="decimal" value="${esc(l.cantidad ?? 1)}" aria-label="Cantidad">
@@ -192,6 +204,7 @@ function filaLinea(l = {}) {
     <button type="button" class="quitar" aria-label="Quitar producto">✕</button>`;
   const cant = div.querySelector('.cant');
   autocompletar(div.querySelector('.producto'), () => listas && listas.productos);
+  activarMic(div.querySelector('.mic'));
   div.querySelector('.menos').addEventListener('click', () => { cant.value = Math.max(0, numero(cant.value) - 1); });
   div.querySelector('.mas').addEventListener('click', () => { cant.value = numero(cant.value) + 1; });
   div.querySelector('.quitar').addEventListener('click', () => {
@@ -268,6 +281,7 @@ function empezarMic(boton) {
     let txt = (fin + prov).trim();
     if (destino.tagName === 'TEXTAREA' && txt && !textoBase) txt = txt.charAt(0).toUpperCase() + txt.slice(1);
     destino.value = destino.tagName === 'TEXTAREA' ? textoBase + txt : txt || destino.value;
+    if (destino.tagName === 'INPUT') destino.dispatchEvent(new Event('input'));
     if (destino.id === 'vCliente') destino.dispatchEvent(new Event('change'));
   };
   rec.onerror = ev => { if (ev.error === 'not-allowed') toast('Hay que dar permiso al micrófono', 4000); };
@@ -278,7 +292,7 @@ function empezarMic(boton) {
   $('estadoMic').classList.remove('oculto');
   return true;
 }
-document.querySelectorAll('.mic').forEach(b => {
+function activarMic(b) {
   b.addEventListener('pointerdown', e => {
     e.preventDefault();
     if (micBoton === b && micFijo) { pararMic(); return; }      // segundo toque: termina
@@ -293,7 +307,8 @@ document.querySelectorAll('.mic').forEach(b => {
   b.addEventListener('pointerup', soltar);
   b.addEventListener('pointercancel', soltar);
   b.addEventListener('contextmenu', e => e.preventDefault());
-});
+}
+document.querySelectorAll('.mic').forEach(activarMic);
 
 // ---------- envío a la panadería ----------
 let envioActual = null;
