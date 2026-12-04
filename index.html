@@ -83,24 +83,23 @@
 <main id="vVenta" class="vista oculto">
   <form id="frmVenta" autocomplete="off">
     <label>Fecha<input type="date" id="vFecha" required></label>
-    <label>Cliente
-      <div class="con-boton">
-        <input id="vCliente" list="dlClientes" placeholder="Escribe o elige el cliente" required>
-        <button type="button" class="mic" data-destino="vCliente" aria-label="Dictar cliente">🎤</button>
-      </div>
-    </label>
+    <div class="etiqueta">Cliente</div>
+    <div class="campo">
+      <input id="vCliente" placeholder="Escribe o elige el cliente" required autocomplete="off">
+      <button type="button" class="mic" data-destino="vCliente" aria-label="Dictar cliente"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21.5"/></svg></button>
+      <div class="sugerencias oculto"></div>
+    </div>
     <p id="avisoCliente" class="aviso oculto">Este cliente no está en la lista de la panadería. Se mandará igual.</p>
-    <datalist id="dlClientes"></datalist>
-    <datalist id="dlProductos"></datalist>
 
     <h3>Productos</h3>
     <div id="lineas"></div>
     <button type="button" class="secundario" id="btnLinea">➕ Añadir otro producto</button>
 
-    <label>Observaciones
+    <div class="etiqueta">Observaciones</div>
+    <div class="campo">
       <textarea id="vObs" rows="3" placeholder="Escribe o mantén pulsado el micrófono para hablar"></textarea>
-    </label>
-    <button type="button" class="mic grande-mic" data-destino="vObs" id="micObs">🎤 Mantén pulsado para hablar</button>
+      <button type="button" class="mic" data-destino="vObs" id="micObs" aria-label="Dictar observaciones"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21.5"/></svg></button>
+    </div>
     <p id="estadoMic" class="nota oculto"></p>
 
     <div class="fila">
@@ -114,7 +113,7 @@
 <dialog id="dlgEnvio">
   <h3>Enviar a la panadería</h3>
   <p id="envioTexto"></p>
-  <button type="button" class="principal" id="envioGmail">✉️ Enviar por correo</button>
+  <button type="button" class="secundario" id="envioGmail">✉️ Abrir otra vez el correo</button>
   <button type="button" class="secundario" id="envioCompartir">📎 Otra forma (WhatsApp, archivo…)</button>
   <div id="envioConfirmar" class="oculto">
     <p><b>¿Se ha enviado?</b></p>

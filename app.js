@@ -5,7 +5,7 @@
 //  · Si el jefe anula un móvil en Access, sus ventas ya no entran y, al cargar
 //    listas nuevas, la app se bloquea.
 // =====================================================================
-const VERSION_APP = '1.0';
+const VERSION_APP = '1.1';
 const FORMATO_LISTAS = 'ventas-panaderia-listas';
 const FORMATO_VENTAS = 'ventas-panaderia-ventas';
 const CORREO_POR_DEFECTO = '';   // el correo de la panadería llega en el archivo de listas
@@ -149,21 +149,49 @@ function itemVenta(v, editable) {
 $('btnNueva').addEventListener('click', () => abrirVenta(null));
 
 // ---------- venta ----------
-function rellenarListas() {
-  $('dlClientes').innerHTML = (listas.clientes || []).map(c => `<option value="${esc(c.nombre)}">`).join('');
-  $('dlProductos').innerHTML = (listas.productos || []).map(p => `<option value="${esc(p.nombre)}">`).join('');
+function rellenarListas() {}   // las listas se muestran con autocompletar() (desplegable vertical)
+
+// ---------- desplegable vertical (en vez del de Android, que sale en horizontal) ----------
+function sinAcentos(t) { return norm(t).normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function autocompletar(input, dameLista) {
+  const caja = input.parentElement.querySelector('.sugerencias');
+  if (!caja) return;
+  const pintar = () => {
+    const t = sinAcentos(input.value);
+    const todos = (dameLista() || []).map(x => x.nombre);
+    const emp = todos.filter(n => sinAcentos(n).startsWith(t));
+    const con = todos.filter(n => !sinAcentos(n).startsWith(t) && sinAcentos(n).includes(t));
+    const res = emp.concat(con).slice(0, 60);
+    if (!res.length || (res.length === 1 && sinAcentos(res[0]) === t)) { caja.classList.add('oculto'); return; }
+    caja.innerHTML = res.map(n => `<div>${esc(n)}</div>`).join('');
+    caja.classList.remove('oculto');
+    caja.scrollTop = 0;
+  };
+  input.addEventListener('focus', pintar);
+  input.addEventListener('input', pintar);
+  input.addEventListener('blur', () => setTimeout(() => caja.classList.add('oculto'), 150));
+  caja.addEventListener('pointerdown', e => e.preventDefault());   // que no se cierre el teclado antes de elegir
+  caja.addEventListener('click', e => {
+    const d = e.target.closest('div'); if (!d || d === caja) return;
+    input.value = d.textContent;
+    caja.classList.add('oculto');
+    input.dispatchEvent(new Event('change'));
+    input.blur();
+  });
 }
 function buscar(lista, texto) { const t = norm(texto); return lista.find(x => norm(x.nombre) === t); }
 
 function filaLinea(l = {}) {
   const div = document.createElement('div');
   div.className = 'linea';
-  div.innerHTML = `<input class="producto" list="dlProductos" placeholder="Producto" value="${esc(l.producto || '')}">
+  div.innerHTML = `<div class="campo"><input class="producto" placeholder="Producto" autocomplete="off" value="${esc(l.producto || '')}">
+    <div class="sugerencias oculto"></div></div>
     <div class="cantidad"><button type="button" class="menos" aria-label="Menos">−</button>
     <input class="cant" type="text" inputmode="decimal" value="${esc(l.cantidad ?? 1)}" aria-label="Cantidad">
     <button type="button" class="mas" aria-label="Más">+</button></div>
     <button type="button" class="quitar" aria-label="Quitar producto">✕</button>`;
   const cant = div.querySelector('.cant');
+  autocompletar(div.querySelector('.producto'), () => listas && listas.productos);
   div.querySelector('.menos').addEventListener('click', () => { cant.value = Math.max(0, numero(cant.value) - 1); });
   div.querySelector('.mas').addEventListener('click', () => { cant.value = numero(cant.value) + 1; });
   div.querySelector('.quitar').addEventListener('click', () => {
@@ -187,6 +215,7 @@ async function abrirVenta(id) {
   mostrar('vVenta', ventaEditada ? 'MODIFICAR VENTA' : 'NUEVA VENTA', sesion.nombre);
 }
 $('btnLinea').addEventListener('click', () => filaLinea().querySelector('.producto').focus());
+autocompletar($('vCliente'), () => listas && listas.clientes);
 $('vCliente').addEventListener('change', () => {
   const v = $('vCliente').value.trim();
   $('avisoCliente').classList.toggle('oculto', !v || !!buscar(listas.clientes, v));
@@ -291,6 +320,7 @@ async function abrirEnvio(reenviar) {
   $('envioConfirmar').classList.add('oculto');
   cerrarDlg('dlgMenu');
   abrirDlg('dlgEnvio');
+  mandarPorCorreo();   // se abre el correo ya escrito para la panadería
 }
 function mandarPorCorreo() {
   const correo = (listas && listas.correo) || CORREO_POR_DEFECTO;
@@ -303,7 +333,7 @@ function mandarPorCorreo() {
   if (url.length > 180000) return toast('Hay demasiadas ventas juntas para un correo: usa «Otra forma»', 5000);
   const a = document.createElement('a');
   a.href = url; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
-  $('envioTexto').textContent = 'Se ha abierto el correo con todo escrito. Pulsa ENVIAR (➤) y vuelve aquí.';
+  $('envioTexto').textContent = `Se ha abierto el correo para ${correo} con todo escrito (${envioActual.n} venta/s). Pulsa ENVIAR (➤) y vuelve aquí.`;
   $('envioConfirmar').classList.remove('oculto');
 }
 function archivoEnvio() {

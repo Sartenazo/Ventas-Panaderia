@@ -44,17 +44,27 @@ button, .boton { display: block; width: 100%; font: inherit; font-weight: 700; p
 .fila { display: flex; gap: 8px; }
 .fila.dos > * { flex: 1; }
 
-.con-boton { display: flex; gap: 6px; align-items: stretch; }
-.con-boton input { flex: 1; }
-.mic { width: auto; margin: 4px 0 0; background: #efe2cf; color: var(--marron-osc); font-size: 20px; padding: 0 14px;
+.etiqueta { margin: 10px 0 4px; font-weight: 600; color: var(--marron-osc); }
+.campo { position: relative; }
+.campo input, .campo textarea { margin-top: 0; padding-right: 54px; }
+.mic { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px;
+  margin: 0; padding: 0; border-radius: 50%; background: transparent; color: var(--marron);
+  display: flex; align-items: center; justify-content: center;
   user-select: none; -webkit-user-select: none; touch-action: none; }
-.mic.grande-mic { width: 100%; font-size: 17px; padding: 16px; }
+.campo textarea + .mic { top: auto; bottom: 6px; transform: none; }
 .mic.escuchando { background: var(--rojo); color: #fff; animation: latido 1s infinite; }
+.sugerencias { position: absolute; left: 0; right: 0; top: 100%; z-index: 10; margin-top: 2px; background: #fff;
+  border: 1px solid #d6c4ad; border-radius: 10px; max-height: 45vh; overflow-y: auto;
+  box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+.sugerencias div { padding: 13px 14px; border-bottom: 1px solid #f0e6d8; color: var(--texto); font-weight: 400; }
+.sugerencias div:last-child { border-bottom: 0; }
+.sugerencias div:active { background: #efe2cf; }
 @keyframes latido { 50% { opacity: .65; } }
 
 .linea { display: grid; grid-template-columns: 1fr auto; gap: 6px; background: #fff; border-radius: 12px;
   padding: 10px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-.linea input.producto { grid-column: 1 / -1; margin: 0; }
+.linea .campo { grid-column: 1 / -1; }
+.linea input.producto { margin: 0; padding-right: 12px; }
 .linea .cantidad { display: flex; align-items: center; gap: 6px; }
 .linea .cantidad input { width: 90px; text-align: center; margin: 0; font-size: 20px; padding: 8px; }
 .linea .cantidad button, .linea .quitar { width: 48px; height: 48px; margin: 0; padding: 0; font-size: 24px;
