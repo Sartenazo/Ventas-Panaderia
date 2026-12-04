@@ -1,0 +1,77 @@
+:root {
+  --marron: #8a4a14;
+  --marron-osc: #5e3109;
+  --dorado: #f2be6e;
+  --fondo: #fbf6ee;
+  --texto: #2b1d10;
+  --gris: #7b6b5c;
+  --verde: #2f7d3a;
+  --rojo: #b3261e;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--fondo); color: var(--texto);
+  font: 17px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.oculto { display: none !important; }
+
+.barra { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px;
+  background: var(--marron); color: #fff; padding: calc(10px + env(safe-area-inset-top)) 10px 10px; }
+.barra .titulo { flex: 1; display: flex; flex-direction: column; }
+.barra small { opacity: .85; font-size: 13px; }
+.icono { background: none; border: 0; color: #fff; font-size: 28px; width: 44px; height: 44px; }
+
+.vista { padding: 14px 14px 40px; max-width: 640px; margin: 0 auto; }
+.tarjeta { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.1); margin-bottom: 14px; }
+h2 { margin: 0 0 8px; color: var(--marron-osc); }
+h3 { margin: 18px 0 8px; color: var(--marron-osc); font-size: 17px; }
+.nota { color: var(--gris); font-size: 15px; }
+.nota.ok { color: var(--verde); font-weight: 600; }
+.error { color: var(--rojo); font-weight: 600; }
+.aviso { background: #fff3cd; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+
+label { display: block; margin: 10px 0; font-weight: 600; color: var(--marron-osc); }
+input, select, textarea { display: block; width: 100%; margin-top: 4px; font: inherit; padding: 12px;
+  border: 1px solid #d6c4ad; border-radius: 10px; background: #fff; color: var(--texto); }
+textarea { resize: vertical; }
+
+button, .boton { display: block; width: 100%; font: inherit; font-weight: 700; padding: 14px; margin: 8px 0;
+  border-radius: 12px; border: 0; text-align: center; cursor: pointer; }
+.principal { background: var(--marron); color: #fff; }
+.secundario { background: #efe2cf; color: var(--marron-osc); }
+.enviar { background: var(--verde); color: #fff; }
+.peligro { background: #fbe3e1; color: var(--rojo); }
+.enlace { background: none; color: var(--gris); font-weight: 400; }
+.grande { font-size: 21px; padding: 20px; }
+.fila { display: flex; gap: 8px; }
+.fila.dos > * { flex: 1; }
+
+.con-boton { display: flex; gap: 6px; align-items: stretch; }
+.con-boton input { flex: 1; }
+.mic { width: auto; margin: 4px 0 0; background: #efe2cf; color: var(--marron-osc); font-size: 20px; padding: 0 14px;
+  user-select: none; -webkit-user-select: none; touch-action: none; }
+.mic.grande-mic { width: 100%; font-size: 17px; padding: 16px; }
+.mic.escuchando { background: var(--rojo); color: #fff; animation: latido 1s infinite; }
+@keyframes latido { 50% { opacity: .65; } }
+
+.linea { display: grid; grid-template-columns: 1fr auto; gap: 6px; background: #fff; border-radius: 12px;
+  padding: 10px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.linea input.producto { grid-column: 1 / -1; margin: 0; }
+.linea .cantidad { display: flex; align-items: center; gap: 6px; }
+.linea .cantidad input { width: 90px; text-align: center; margin: 0; font-size: 20px; padding: 8px; }
+.linea .cantidad button, .linea .quitar { width: 48px; height: 48px; margin: 0; padding: 0; font-size: 24px;
+  background: #efe2cf; color: var(--marron-osc); }
+.linea .quitar { background: #fbe3e1; color: var(--rojo); justify-self: end; }
+.linea .precio { color: var(--gris); font-size: 14px; align-self: center; }
+
+.lista { list-style: none; padding: 0; margin: 0; }
+.lista li { background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.lista li b { display: block; }
+.lista li small { color: var(--gris); }
+.lista li.vacia { background: none; box-shadow: none; color: var(--gris); padding: 4px 0; }
+.lista.apagada li { opacity: .7; }
+
+dialog { border: 0; border-radius: 16px; padding: 18px; width: min(92vw, 480px); }
+dialog::backdrop { background: rgba(0,0,0,.45); }
+.version { text-align: center; font-size: 12px; }
+
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  background: #333; color: #fff; padding: 12px 18px; border-radius: 12px; max-width: 90vw; z-index: 20; text-align: center; }

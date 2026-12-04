@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8a4a14">
+<title>Ventas Panadería</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ventas">
+<meta name="format-detection" content="telephone=no">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="barra">
+  <button id="btnAtras" class="icono oculto" aria-label="Volver">‹</button>
+  <div class="titulo">
+    <strong id="tituloPantalla">VENTAS PANADERÍA</strong>
+    <small id="subtitulo"></small>
+  </div>
+  <button id="btnMenu" class="icono oculto" aria-label="Menú">⋮</button>
+</header>
+
+<!-- ===== EMPEZAR ===== -->
+<main id="vEmpezar" class="vista oculto">
+  <div class="tarjeta">
+    <h2>Empezar</h2>
+    <p class="nota"><b>1.</b> Carga el <b>archivo de listas</b> que te ha mandado la panadería por correo.</p>
+    <label class="boton principal" for="archivoListas">📥 Cargar las listas de la panadería</label>
+    <input type="file" id="archivoListas" accept=".json,.txt,application/json,text/plain" class="oculto">
+    <p class="nota">Si no te deja elegir el archivo: instala la app y, en Gmail o WhatsApp, abre el archivo &gt; <b>Compartir</b> &gt; <b>Ventas</b>.</p>
+    <p id="listasCargadas" class="nota ok oculto"></p>
+    <div id="pasoQuien" class="oculto">
+      <p class="nota"><b>2.</b> ¿Quién eres?</p>
+      <label>Nombre<select id="loginNombre"></select></label>
+      <label>Código que te ha dado el jefe<input id="loginCodigo" autocomplete="off" autocapitalize="characters" maxlength="10" placeholder="Ej.: K7M2QX"></label>
+      <button type="button" class="principal" id="btnEntrar">Entrar</button>
+    </div>
+    <p id="loginError" class="error oculto"></p>
+  </div>
+</main>
+
+<!-- ===== ANULADO ===== -->
+<main id="vAnulado" class="vista oculto">
+  <div class="tarjeta">
+    <h2>⛔ Móvil anulado</h2>
+    <p>Este móvil ya no puede mandar ventas a la panadería.</p>
+    <p class="nota">Si es un error, habla con el jefe para que te dé un código nuevo.</p>
+    <button type="button" class="secundario" id="btnVolverEmpezar">Volver a empezar</button>
+  </div>
+</main>
+
+<!-- ===== INICIO ===== -->
+<main id="vInicio" class="vista oculto">
+  <button type="button" class="principal grande" id="btnNueva">➕ NUEVA VENTA</button>
+  <button type="button" class="enviar grande oculto" id="btnEnviar">📤 ENVIAR VENTAS</button>
+  <section>
+    <h3 id="tPendientes">Pendientes de enviar</h3>
+    <ul id="listaPendientes" class="lista"></ul>
+  </section>
+  <section>
+    <h3>Enviadas (últimos 7 días)</h3>
+    <ul id="listaEnviadas" class="lista apagada"></ul>
+  </section>
+  <button id="btnInstalar" class="secundario oculto" type="button">📲 Instalar la app en el móvil</button>
+  <div id="ayudaIOS" class="tarjeta oculto">
+    <b>📲 Instalar en el iPhone</b>
+    <ol>
+      <li>Abre esta página en <b>Safari</b>.</li>
+      <li>Pulsa <b>Compartir</b> (el cuadrado con la flecha ⬆︎).</li>
+      <li>Elige <b>«Añadir a pantalla de inicio»</b> y pulsa <b>Añadir</b>.</li>
+    </ol>
+    <button class="secundario" id="btnOcultarIOS" type="button">Entendido</button>
+  </div>
+</main>
+
+<!-- ===== VENTA ===== -->
+<main id="vVenta" class="vista oculto">
+  <form id="frmVenta" autocomplete="off">
+    <label>Fecha<input type="date" id="vFecha" required></label>
+    <label>Cliente
+      <div class="con-boton">
+        <input id="vCliente" list="dlClientes" placeholder="Escribe o elige el cliente" required>
+        <button type="button" class="mic" data-destino="vCliente" aria-label="Dictar cliente">🎤</button>
+      </div>
+    </label>
+    <p id="avisoCliente" class="aviso oculto">Este cliente no está en la lista de la panadería. Se mandará igual.</p>
+    <datalist id="dlClientes"></datalist>
+    <datalist id="dlProductos"></datalist>
+
+    <h3>Productos</h3>
+    <div id="lineas"></div>
+    <button type="button" class="secundario" id="btnLinea">➕ Añadir otro producto</button>
+
+    <label>Observaciones
+      <textarea id="vObs" rows="3" placeholder="Escribe o mantén pulsado el micrófono para hablar"></textarea>
+    </label>
+    <button type="button" class="mic grande-mic" data-destino="vObs" id="micObs">🎤 Mantén pulsado para hablar</button>
+    <p id="estadoMic" class="nota oculto"></p>
+
+    <div class="fila">
+      <button type="submit" class="principal">💾 Guardar venta</button>
+    </div>
+    <button type="button" class="peligro oculto" id="btnBorrarVenta">🗑 Borrar esta venta</button>
+  </form>
+</main>
+
+<!-- ===== DIÁLOGOS ===== -->
+<dialog id="dlgEnvio">
+  <h3>Enviar a la panadería</h3>
+  <p id="envioTexto"></p>
+  <button type="button" class="principal" id="envioGmail">✉️ Enviar por correo</button>
+  <button type="button" class="secundario" id="envioCompartir">📎 Otra forma (WhatsApp, archivo…)</button>
+  <div id="envioConfirmar" class="oculto">
+    <p><b>¿Se ha enviado?</b></p>
+    <div class="fila dos">
+      <button type="button" class="principal" id="envioSi">Sí, enviado</button>
+      <button type="button" class="secundario" id="envioNo">No</button>
+    </div>
+  </div>
+  <button type="button" class="enlace" id="envioCerrar">Cerrar</button>
+</dialog>
+
+<dialog id="dlgMenu">
+  <h3 id="menuUsuario"></h3>
+  <p id="menuListas" class="nota"></p>
+  <label class="boton secundario" for="archivoListas2">📥 Cargar listas nuevas de la panadería</label>
+  <input type="file" id="archivoListas2" accept=".json,.txt,application/json,text/plain" class="oculto">
+  <button type="button" class="secundario" id="btnReenviar">🔁 Volver a mandar el último envío</button>
+  <button type="button" class="peligro" id="btnSalir">🚪 Salir y borrar los datos de este móvil</button>
+  <p class="nota version">VENTAS PANADERÍA · versión <span id="version"></span></p>
+  <button type="button" class="enlace" id="menuCerrar">Cerrar</button>
+</dialog>
+
+<div id="toast" class="toast oculto"></div>
+
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
