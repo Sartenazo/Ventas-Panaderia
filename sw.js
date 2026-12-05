@@ -1,5 +1,5 @@
 // Service worker: la app funciona sin cobertura y recibe archivos compartidos (listas de la panadería).
-const VERSION = 'ventas-panaderia-v3';
+const VERSION = 'ventas-panaderia-v4';
 const ARCHIVOS = ['./', 'index.html', 'styles.css', 'db.js', 'app.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 importScripts('db.js');

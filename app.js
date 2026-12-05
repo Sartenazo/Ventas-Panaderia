@@ -5,7 +5,7 @@
 //  · Si el jefe anula un móvil en Access, sus ventas ya no entran y, al cargar
 //    listas nuevas, la app se bloquea.
 // =====================================================================
-const VERSION_APP = '1.2';
+const VERSION_APP = '1.3';
 const FORMATO_LISTAS = 'ventas-panaderia-listas';
 const FORMATO_VENTAS = 'ventas-panaderia-ventas';
 const CORREO_POR_DEFECTO = '';   // el correo de la panadería llega en el archivo de listas
