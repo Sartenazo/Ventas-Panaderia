@@ -30,18 +30,27 @@
 <main id="vEmpezar" class="vista oculto">
   <div class="tarjeta">
     <h2>Empezar</h2>
-    <p class="nota"><b>1.</b> Carga el <b>archivo de listas</b> que te ha mandado la panadería por correo.</p>
-    <label class="boton principal" for="archivoListas">📥 Cargar las listas de la panadería</label>
-    <input type="file" id="archivoListas" accept=".json,.txt,application/json,text/plain" class="oculto">
-    <p class="nota">Si no te deja elegir el archivo: instala la app y, en Gmail o WhatsApp, abre el archivo &gt; <b>Compartir</b> &gt; <b>Ventas</b>.</p>
-    <p id="listasCargadas" class="nota ok oculto"></p>
-    <div id="pasoQuien" class="oculto">
-      <p class="nota"><b>2.</b> ¿Quién eres?</p>
-      <label>Nombre<select id="loginNombre"></select></label>
-      <label>Código que te ha dado el jefe<input id="loginCodigo" autocomplete="off" autocapitalize="characters" maxlength="10" placeholder="Ej.: K7M2QX"></label>
-      <button type="button" class="principal" id="btnEntrar">Entrar</button>
+    <div id="pasoBuzon" class="oculto">
+      <p class="nota">Escribe tu <b>nombre</b> y el <b>código</b> que te ha dado el jefe.</p>
+      <label>Nombre<input id="buzNombre" autocomplete="off" placeholder="Ej.: JESUS ANGEL"></label>
+      <label>Código<input id="buzCodigo" autocomplete="off" autocapitalize="characters" maxlength="10" placeholder="Ej.: K7M2QX"></label>
+      <button type="button" class="principal" id="btnEntrarBuzon">Entrar</button>
+      <p id="buzError" class="error oculto"></p>
     </div>
-    <p id="loginError" class="error oculto"></p>
+    <details id="pasoArchivo">
+      <summary class="nota">Si te han mandado un <b>archivo de listas</b> por correo</summary>
+      <label class="boton secundario" for="archivoListas">📥 Cargar las listas de la panadería</label>
+      <input type="file" id="archivoListas" accept=".json,.txt,application/json,text/plain" class="oculto">
+      <p class="nota">Si no te deja elegir el archivo: instala la app y, en Gmail o WhatsApp, abre el archivo &gt; <b>Compartir</b> &gt; <b>Ventas</b>.</p>
+      <p id="listasCargadas" class="nota ok oculto"></p>
+      <div id="pasoQuien" class="oculto">
+        <p class="nota">¿Quién eres?</p>
+        <label>Nombre<select id="loginNombre"></select></label>
+        <label>Código que te ha dado el jefe<input id="loginCodigo" autocomplete="off" autocapitalize="characters" maxlength="10" placeholder="Ej.: K7M2QX"></label>
+        <button type="button" class="principal" id="btnEntrar">Entrar</button>
+      </div>
+      <p id="loginError" class="error oculto"></p>
+    </details>
   </div>
 </main>
 

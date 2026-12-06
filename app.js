@@ -5,10 +5,23 @@
 //  · Si el jefe anula un móvil en Access, sus ventas ya no entran y, al cargar
 //    listas nuevas, la app se bloquea.
 // =====================================================================
-const VERSION_APP = '1.3';
+const VERSION_APP = '1.4';
 const FORMATO_LISTAS = 'ventas-panaderia-listas';
 const FORMATO_VENTAS = 'ventas-panaderia-ventas';
 const CORREO_POR_DEFECTO = '';   // el correo de la panadería llega en el archivo de listas
+// Buzón de internet (Google) entre el móvil y Access: si hay buzón, no hace falta el correo.
+// Las listas pueden traer otra dirección (campo "buzon") para cambiar de buzón sin tocar la app.
+const BUZON_URL = 'https://script.google.com/macros/s/AKfycbwmp_7QnxRBqadhYD9wPkprJe3I3_6DXlSIwg7NS7k8REzhAE9dWvM9Tltd-dSbjMeX/exec';
+function urlBuzon() { return (listas && listas.buzon) || BUZON_URL; }
+async function buzonGet(params) {
+  const q = Object.entries(params).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+  const r = await fetch(urlBuzon() + '?' + q, { cache: 'no-store' });
+  return r.json();
+}
+async function buzonPost(obj) {
+  const r = await fetch(urlBuzon(), { method: 'POST', body: JSON.stringify(obj), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+  return r.json();
+}
 
 const $ = id => document.getElementById(id);
 let listas = null, sesion = null, ventaEditada = null;
@@ -61,15 +74,19 @@ function leerArchivo(input) {
   r.onerror = () => toast('No se ha podido leer el archivo');
   r.readAsText(f, 'utf-8');
 }
-async function procesarListas(texto) {
-  let d;
-  try { d = JSON.parse(texto.replace(/^﻿/, '')); } catch (e) { return toast('Ese archivo no es el de las listas de la panadería', 4000); }
-  if (!d || d.formato !== FORMATO_LISTAS) return toast('Ese archivo no es el de las listas de la panadería', 4000);
-  listas = {
+function listasDe(d) {
+  return {
     fecha: d.generado || new Date().toISOString(),
     correo: d.correo_empresa || CORREO_POR_DEFECTO,
+    buzon: d.buzon || (listas && listas.buzon) || '',
     clientes: d.clientes || [], productos: d.productos || [], moviles: d.moviles || []
   };
+}
+async function procesarListas(texto) {
+  let d;
+  try { d = JSON.parse(texto.replace(/^\uFEFF/, '')); } catch (e) { return toast('Ese archivo no es el de las listas de la panadería', 4000); }
+  if (!d || d.formato !== FORMATO_LISTAS) return toast('Ese archivo no es el de las listas de la panadería', 4000);
+  listas = listasDe(d);
   await BD.guardar('listas', listas);
   cerrarDlg('dlgMenu');
   if (sesion) {
@@ -113,7 +130,54 @@ async function anular() {
 }
 $('btnVolverEmpezar').addEventListener('click', () => empezar());
 
+$('btnEntrarBuzon').addEventListener('click', async () => {
+  const nombre = $('buzNombre').value.trim(), codigo = norm($('buzCodigo').value);
+  const err = $('buzError'), b = $('btnEntrarBuzon');
+  err.classList.add('oculto');
+  if (!nombre || !codigo) { err.textContent = 'Escribe tu nombre y tu código.'; err.classList.remove('oculto'); return; }
+  b.disabled = true; b.textContent = 'Comprobando…';
+  try {
+    const r = await buzonGet({ accion: 'listas', nombre, codigo });
+    if (!r.ok) {
+      err.textContent = r.error === 'anulado' ? 'Ese nombre o ese código no valen. Pregunta al jefe (tiene que estar dado de alta y Activo).'
+        : r.error === 'sinlistas' ? 'La panadería todavía no ha mandado las listas. Dile al jefe que pulse ENVIAR LISTAS.'
+        : 'No se ha podido entrar: ' + (r.error || 'error');
+      err.classList.remove('oculto'); return;
+    }
+    listas = listasDe(r.listas);
+    const sa = t => norm(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+    const m = listas.moviles.find(x => sa(x.nombre) === sa(nombre) && String(x.h) === huella(x.nombre, codigo));
+    sesion = { nombre: m ? m.nombre : nombre, codigo };
+    await BD.guardar('listas', listas);
+    await BD.guardar('sesion', sesion);
+    pintarInicio();
+    toast('Hola, ' + sesion.nombre);
+  } catch (e) {
+    err.textContent = 'Sin conexión a internet. Vuelve a probar cuando tengas cobertura.'; err.classList.remove('oculto');
+  } finally { b.disabled = false; b.textContent = 'Entrar'; }
+});
+
+// Al abrir la app: listas nuevas y ventas pendientes, solas
+async function sincronizarBuzon() {
+  if (!urlBuzon() || !sesion) return;
+  try {
+    const r = await buzonGet({ accion: 'listas', nombre: sesion.nombre, codigo: sesion.codigo });
+    if (!r.ok && r.error === 'anulado') return anular();
+    if (r.ok && r.listas && r.listas.generado !== listas.fecha) {
+      listas = listasDe(r.listas);
+      await BD.guardar('listas', listas);
+      if (!$('vInicio').classList.contains('oculto')) pintarInicio();
+    }
+  } catch (e) { return; }
+  if (await BD.leer('envioPendiente')) enviarPorBuzon(true);
+}
+window.addEventListener('online', () => sincronizarBuzon());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizarBuzon(); });
+
 function empezar() {
+  $('pasoBuzon').classList.toggle('oculto', !urlBuzon());
+  $('pasoArchivo').open = !urlBuzon();
+  $('buzError').classList.add('oculto');
   $('listasCargadas').classList.add('oculto');
   $('pasoQuien').classList.add('oculto');
   $('loginError').classList.add('oculto');
@@ -320,7 +384,42 @@ function textoEnvio(ventas) {
       observaciones: v.observaciones, creado: v.creado, lineas: v.lineas }))
   });
 }
+async function enviarPorBuzon(silencioso, reenviar) {
+  let texto, ids = [], n;
+  if (reenviar) {
+    const u = await BD.leer('ultimoEnvio');
+    if (!u) return toast('Todavía no se ha mandado nada');
+    texto = u.texto; n = u.n;
+  } else {
+    const pend = (await BD.ventas()).filter(v => v.estado !== 'enviada');
+    if (!pend.length) { await BD.guardar('envioPendiente', false); if (!silencioso) toast('No hay ventas pendientes 👍'); return; }
+    texto = textoEnvio(pend); ids = pend.map(v => v.id); n = pend.length;
+  }
+  cerrarDlg('dlgMenu');
+  const b = $('btnEnviar'); b.disabled = true;
+  if (!silencioso) toast('Enviando…', 8000);
+  try {
+    const r = await buzonPost({ accion: 'ventas', datos: JSON.parse(texto) });
+    if (!r.ok) {
+      if (r.error === 'anulado') return anular();
+      throw new Error(r.error || 'error');
+    }
+    const ahora = new Date().toISOString();
+    for (const id of ids) {
+      const v = await BD.venta(id);
+      if (v) { v.estado = 'enviada'; v.enviado = ahora; await BD.guardarVenta(v); }
+    }
+    if (!reenviar) await BD.guardar('ultimoEnvio', { texto, fecha: ahora, n });
+    await BD.guardar('envioPendiente', false);
+    pintarInicio();
+    toast(`✔ ${n} venta(s) enviada(s) a la panadería`, 3500);
+  } catch (e) {
+    await BD.guardar('envioPendiente', true);
+    if (!silencioso) toast('Sin conexión: las ventas se quedan guardadas y se enviarán solas cuando haya internet', 5000);
+  } finally { b.disabled = false; }
+}
 async function abrirEnvio(reenviar) {
+  if (urlBuzon()) return enviarPorBuzon(false, reenviar);
   if (reenviar) {
     const u = await BD.leer('ultimoEnvio');
     if (!u) return toast('Todavía no se ha mandado nada');
@@ -425,6 +524,7 @@ $('btnOcultarIOS').addEventListener('click', async () => { $('ayudaIOS').classLi
     await pintarInicio();
     if (esIOS && !instalada && !(await BD.leer('iosVisto'))) $('ayudaIOS').classList.remove('oculto');
     if (comp) procesarListas(comp.texto);
+    sincronizarBuzon();
   } else {
     empezar();
     if (comp) procesarListas(comp.texto);
