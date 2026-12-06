@@ -73,7 +73,7 @@
     <ul id="listaPendientes" class="lista"></ul>
   </section>
   <section>
-    <h3>Enviadas (últimos 7 días)</h3>
+    <h3>Enviadas (últimos 7 días) <small class="nota">· toca una para ver lo enviado</small></h3>
     <ul id="listaEnviadas" class="lista apagada"></ul>
   </section>
   <button id="btnInstalar" class="secundario oculto" type="button">📲 Instalar la app en el móvil</button>
@@ -132,6 +132,13 @@
     </div>
   </div>
   <button type="button" class="enlace" id="envioCerrar">Cerrar</button>
+</dialog>
+
+<dialog id="dlgVer">
+  <h3 id="verTitulo"></h3>
+  <div id="verDatos"></div>
+  <p class="nota">Ya está en la panadería; no se puede cambiar. Si falta algo, haz una venta nueva.</p>
+  <button type="button" class="principal" id="verCerrar">Cerrar</button>
 </dialog>
 
 <dialog id="dlgMenu">

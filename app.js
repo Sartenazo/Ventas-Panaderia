@@ -5,13 +5,13 @@
 //  · Si el jefe anula un móvil en Access, sus ventas ya no entran y, al cargar
 //    listas nuevas, la app se bloquea.
 // =====================================================================
-const VERSION_APP = '1.4';
+const VERSION_APP = '1.5';
 const FORMATO_LISTAS = 'ventas-panaderia-listas';
 const FORMATO_VENTAS = 'ventas-panaderia-ventas';
 const CORREO_POR_DEFECTO = '';   // el correo de la panadería llega en el archivo de listas
 // Buzón de internet (Google) entre el móvil y Access: si hay buzón, no hace falta el correo.
 // Las listas pueden traer otra dirección (campo "buzon") para cambiar de buzón sin tocar la app.
-const BUZON_URL = 'https://script.google.com/macros/s/AKfycbwmp_7QnxRBqadhYD9wPkprJe3I3_6DXlSIwg7NS7k8REzhAE9dWvM9Tltd-dSbjMeX/exec';
+const BUZON_URL = 'https://script.google.com/macros/s/AKfycbxQEmj8p68ng2BLTUEPyDYVk0WKmJwC0ka47I86hyCauk_LTpXDeMm-Y2zTZ4UPeTcS/exec';
 function urlBuzon() { return (listas && listas.buzon) || BUZON_URL; }
 async function buzonGet(params) {
   const q = Object.entries(params).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
@@ -204,13 +204,33 @@ async function pintarInicio() {
   b.textContent = `📤 ENVIAR ${pend.length} VENTA${pend.length === 1 ? '' : 'S'} A LA PANADERÍA`;
   document.querySelectorAll('#listaPendientes li[data-id]').forEach(li =>
     li.addEventListener('click', () => abrirVenta(li.dataset.id)));
+  document.querySelectorAll('#listaEnviadas li[data-id]').forEach(li =>
+    li.addEventListener('click', () => verEnviada(li.dataset.id)));
 }
 function itemVenta(v, editable) {
   const prods = (v.lineas || []).map(l => `${l.cantidad} ${l.producto}`).join(', ');
-  return `<li ${editable ? `data-id="${esc(v.id)}"` : ''}><b>${esc(v.cliente)}</b>` +
+  return `<li data-id="${esc(v.id)}"><b>${esc(v.cliente)}</b>` +
     `<small>${fechaBonita(v.fecha)} · ${esc(prods)}${v.observaciones ? ' · 💬' : ''}</small></li>`;
 }
 $('btnNueva').addEventListener('click', () => abrirVenta(null));
+
+// ---------- ver una venta ya enviada (solo para revisar, no se puede cambiar) ----------
+async function verEnviada(id) {
+  const v = await BD.venta(id);
+  if (!v) return;
+  const env = v.enviado ? new Date(v.enviado) : null;
+  const hora = env ? `${String(env.getDate()).padStart(2, '0')}/${String(env.getMonth() + 1).padStart(2, '0')}/${env.getFullYear()} a las ${String(env.getHours()).padStart(2, '0')}:${String(env.getMinutes()).padStart(2, '0')}` : '';
+  $('verTitulo').textContent = v.cliente || '';
+  $('verDatos').innerHTML =
+    `<p><b>Fecha de la venta:</b> ${fechaBonita(v.fecha)}</p>` +
+    (hora ? `<p><b>Enviada:</b> ${hora}</p>` : '') +
+    `<table class="detalle"><thead><tr><th>Producto</th><th>Cant.</th></tr></thead><tbody>` +
+    (v.lineas || []).map(l => `<tr><td>${esc(l.producto)}</td><td>${esc(l.cantidad)}</td></tr>`).join('') +
+    `</tbody></table>` +
+    `<p><b>Observaciones:</b> ${v.observaciones ? esc(v.observaciones).replace(/\n/g, '<br>') : '—'}</p>`;
+  abrirDlg('dlgVer');
+}
+$('verCerrar').addEventListener('click', () => cerrarDlg('dlgVer'));
 
 // ---------- venta ----------
 function rellenarListas() {}   // las listas se muestran con autocompletar() (desplegable vertical)
